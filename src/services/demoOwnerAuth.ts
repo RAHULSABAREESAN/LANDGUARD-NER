@@ -1,0 +1,4 @@
+const KEY = 'orion_demo_owner_credentials'
+async function hash(value: string): Promise<string> { const bytes = new TextEncoder().encode(value); const digest = await crypto.subtle.digest('SHA-256', bytes); return Array.from(new Uint8Array(digest)).map((item) => item.toString(16).padStart(2, '0')).join('') }
+export async function saveDemoOwnerCredentials(email: string, password: string) { localStorage.setItem(KEY, JSON.stringify({ email: email.trim().toLowerCase(), passwordHash: await hash(password) })) }
+export async function isRegisteredDemoOwner(email: string, password: string) { try { const stored = JSON.parse(localStorage.getItem(KEY) ?? '{}') as { email?: string; passwordHash?: string }; return stored.email === email.trim().toLowerCase() && stored.passwordHash === await hash(password) } catch { return false } }
